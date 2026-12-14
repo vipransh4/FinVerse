@@ -17,7 +17,6 @@ import {
 } from "framer-motion";
 import { resolveTransition } from "./registry";
 
-/* ───────── Segment model ───────── */
 
 function isSectionElement(el) {
   return isValidElement(el) && el.type.__sf_section === true;

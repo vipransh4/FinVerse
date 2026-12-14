@@ -8,7 +8,6 @@ import { SplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-// Snowfall Background Component
 const SnowfallCanvas = () => {
   const canvasRef = useRef(null);
 
@@ -151,15 +150,7 @@ const Compare = ({ setRoute }) => {
       {/* Background Subtle Gradient Highlight */}
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(120,119,198,0.1),transparent_50%)] z-0" />
 
-      {/* Back to Search Button */}
-      <button
-        onClick={() => setRoute("search")}
-        className="fixed top-5 left-5 z-50 px-5 py-3 text-lg font-medium
-        bg-neutral-900/90 border border-white/60 rounded-lg shadow-lg
-        backdrop-blur-md transition hover:bg-white hover:text-black"
-      >
-        ← Back to search
-      </button>
+      
 
       {/* Main Container */}
       <div className="max-w-6xl mx-auto pt-4 relative z-10 space-y-10">

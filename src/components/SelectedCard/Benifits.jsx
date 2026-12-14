@@ -44,7 +44,7 @@ const ProcessSection = ({ cardName }) => {
           <div className="sticky top-1/2 ml-auto flex h-[55vh] max-h-[360px] min-h-[240px] w-[170px] -translate-y-1/2 items-center lg:w-[210px]">
             <img
               key={`${cardName}-${activeIndex}`}
-                src={images[activeIndex % images.length]}
+                src={images[activeIndex]}
                 loading="lazy"
               alt={benefits[activeIndex]?.title ?? "Card benefit"}
               className={`h-full w-full border border-white/10 object-cover shadow-[0_20px_50px_-10px_rgba(0,0,0,0.8)] ${

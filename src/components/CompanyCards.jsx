@@ -56,25 +56,7 @@ const CompanyCards = ({ setRoute, category = "credit card", company = "hdfc", se
     <div style={{ display: "flex", color: "#fff", height: "100vh", overflow: "hidden" }}>
       {/* Left Container: Active Card Image Display */}
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "40px" }}>
-        <button
-            className="
-                fixed top-6 left-6 z-50
-                px-5 py-3
-                text-lg font-medium text-white
-                bg-white/5
-                border border-white/70
-                rounded-md
-                shadow-[0_0_12px_rgba(180,220,255,0.5)]
-                backdrop-blur-sm
-                transition-all duration-300
-                hover:bg-white hover:text-black
-                hover:shadow-[0_0_25px_rgba(180,220,255,0.8)]
-                cursor-pointer
-            "
-            onClick={()=>setRoute('company')}
-            >
-            ← Back to selection
-            </button>
+        
         {activeCard ? (
           <img
             src={activeCard.image}
@@ -95,7 +77,8 @@ const CompanyCards = ({ setRoute, category = "credit card", company = "hdfc", se
               key={card.id}
               ref={(el) => (itemRefs.current[index] = el)}
               data-id={card.id}
-// Replace short-circuit syntax with proper function call sequence
+// Replace short-circuit
+//  syntax with proper function call sequence
               onClick={() => {
                 if (setCardName) setCardName(card.name);
                 if (setRoute) setRoute("details");

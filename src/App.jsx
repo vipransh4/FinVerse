@@ -7,6 +7,7 @@ import {
   useParams
 } from 'react-router-dom';
 
+import Login from './components/Login';
 import Hero from './components/Hero';
 import Category from './components/Category';
 import Company from './components/Company';
@@ -14,6 +15,8 @@ import CompanyCards from './components/CompanyCards';
 import Search from './components/Search';
 import SelectedCard from './components/SelectedCard/SelectedCard';
 import Compare from './components/Compare';
+import SmartSpend from './components/SmartSpend';
+import MyWallet from './components/MyWallet';
 
 import './App.css';
 
@@ -22,15 +25,17 @@ function AppContent() {
 
   const [category, setCategory] = useState(null);
   const [company, setCompany] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // Navigation helper for your existing components
   const setRoute = (route) => {
     const paths = {
       hero: '/',
       company: '/company',
       allcards: '/cards',
       search: '/search',
-      compare:'/compare'
+      compare: '/compare',
+      smartspend: '/smart-spend',
+      mywallet: '/wallet'
     };
 
     if (route === 'details') {
@@ -50,13 +55,32 @@ function AppContent() {
         path="/"
         element={
           <>
-            <Hero setRoute={setRoute} />
+            <Hero
+              setRoute={setRoute}
+              setCategory={setCategory}
+              isLoggedIn={isLoggedIn}
+            />
             <Category
               setRoute={setRoute}
               setCategory={setCategory}
             />
           </>
         }
+      />
+
+      <Route
+        path="/login"
+        element={<Login setIsLoggedIn={setIsLoggedIn} />}
+      />
+
+      <Route
+        path="/smart-spend"
+        element={<SmartSpend setRoute={setRoute} />}
+      />
+
+      <Route
+        path="/wallet"
+        element={<MyWallet setRoute={setRoute} />}
       />
 
       <Route
@@ -92,6 +116,7 @@ function AppContent() {
           />
         }
       />
+
       <Route
         path="/compare"
         element={

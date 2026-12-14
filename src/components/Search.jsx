@@ -67,15 +67,7 @@ const Search = ({ setCardName, setRoute }) => {
 
   return (
     <div className="min-h-screen bg-neutral-950 text-white p-5 md:p-7">
-      {/* Back to Home */}
-      <button
-        onClick={() => setRoute("hero")}
-        className="fixed top-5 left-5 z-50 px-5 py-3 text-lg font-medium
-        bg-neutral-900/90 border border-white/60 rounded-lg shadow-lg
-        backdrop-blur-md transition hover:bg-white hover:text-black"
-      >
-        ← Back to home
-      </button>
+      
 
       {/* Search Bar */}
       <div className="w-full max-w-2xl mx-auto mt-0 mb-6">

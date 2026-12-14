@@ -156,28 +156,7 @@ const Company = ({ setRoute, category, setCategory, setCompany }) => {
         style={{ backgroundImage: `url(${bg})` }}
         className="h-screen w-screen bg-cover bg-center text-[#f4ebd8] overflow-hidden relative flex flex-col items-center justify-center"
       >
-        <button
-          onClick={() => {
-            if (setCategory) setCategory(null);
-            setRoute("hero");
-          }}
-          className="
-                fixed top-6 left-6 z-50
-                px-5 py-3
-                text-lg font-medium text-white
-                bg-white/5
-                border border-white/70
-                rounded-md
-                shadow-[0_0_12px_rgba(180,220,255,0.5)]
-                backdrop-blur-sm
-                transition-all duration-300
-                hover:bg-white hover:text-black
-                hover:shadow-[0_0_25px_rgba(180,220,255,0.8)]
-                cursor-pointer
-              "
-        >
-          ← Back to Selection
-        </button>
+        
 
         <h1 className="absolute top-18 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap 
         bg-gradient-to-b from-white via-[#f4ebd8] to-[#c9a45c] bg-clip-text text-center text-2xl font-extrabold uppercase 
