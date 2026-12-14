@@ -25,6 +25,13 @@ import {
 import CardInfo from "./CardInfo";
 import smartspendBg from "../assets/smartspend_bg.mp4";
 
+const DEFAULT_WALLET_TARGETS = [
+  "cashback sbi card",
+  "hdfc diners bizblack",
+  "amazon pay icici",
+  "axis burgundy debit card"
+];
+
 const categories = [
   {
     name: "Travel",
@@ -159,13 +166,15 @@ export default function SmartSpend() {
   const [selectedBreakdown, setSelectedBreakdown] = useState(null);
   const [error, setError] = useState("");
 
-  // Read cards saved from Login/Register if available
-  const savedOwnedCards = useMemo(() => {
-    try {
-      return JSON.parse(localStorage.getItem("ownedCards") || "[]");
-    } catch {
-      return [];
-    }
+  // Resolve the 4 fixed wallet cards from CardInfo
+  const myWalletCards = useMemo(() => {
+    return DEFAULT_WALLET_TARGETS.map((target) =>
+      CardInfo.find(
+        (c) =>
+          c.name.toLowerCase() === target ||
+          c.name.toLowerCase().includes(target)
+      )
+    ).filter(Boolean);
   }, []);
 
   const currentCategoryObj =
@@ -192,26 +201,25 @@ export default function SmartSpend() {
 
     setError("");
 
-    // Filter pool by ownership ("My Cards" vs "All Cards")
-    let pool = [...CardInfo];
-    if (ownership === "owned" && savedOwnedCards.length > 0) {
-      pool = CardInfo.filter((c) => savedOwnedCards.includes(c.name));
+    // Use only the 4 fixed wallet cards when "owned" is selected, otherwise all catalog cards
+    let pickedCards = [];
+    if (ownership === "owned") {
+      pickedCards = [...myWalletCards];
+    } else {
+      const shuffled = [...CardInfo];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      pickedCards = shuffled.slice(0, 5);
     }
-
-    // Fisher-Yates shuffle to pick random cards from CardInfo every time
-    const shuffled = [...pool];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    const randomPicks = shuffled.slice(0, 5);
 
     const contextTag = [extraDetails.subType, extraDetails.location]
       .filter(Boolean)
       .join(" • ");
 
-    // Generate distinct random savings & rewards with Total Net Savings strictly under ₹700
-    const randomizedResults = randomPicks.map((card) => {
+    // Generate distinct savings & rewards with Total Net Savings strictly under ₹700
+    const computedResults = pickedCards.map((card) => {
       const isCredit = card.category?.toLowerCase().includes("credit");
 
       const discountRate = isCredit
@@ -272,15 +280,17 @@ export default function SmartSpend() {
       };
     });
 
-    randomizedResults.sort((a, b) => b.savings - a.savings);
+computedResults.sort((a, b) => b.savings - a.savings);
 
-    setResults(randomizedResults);
+    setResults(computedResults);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const reset = () => {
     setResults(null);
     setSelectedBreakdown(null);
     setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const summarySubtitle = [
@@ -572,11 +582,10 @@ export default function SmartSpend() {
                     <Wallet className="mt-0.5 shrink-0 text-emerald-400" size={20} />
                     <div>
                       <p className="text-sm font-semibold text-white">
-                        My Wallet Cards{" "}
-                        {savedOwnedCards.length > 0 && `(${savedOwnedCards.length})`}
+                        My Wallet Cards ({myWalletCards.length})
                       </p>
                       <p className="mt-0.5 text-xs text-gray-400">
-                        Optimize using cards you already own
+                        Optimize using your 4 saved wallet cards
                       </p>
                     </div>
                   </button>

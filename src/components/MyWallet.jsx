@@ -12,23 +12,34 @@ import {
   TrendingUp,
   Gift,
   ArrowUpRight,
-  Shuffle,
   ShieldCheck,
   X
 } from "lucide-react";
 import CardInfo from "./CardInfo";
 
-// Pick 4 random cards from CardInfo as initial demo wallet cards
-const getRandomWalletSet = (count = 4) => {
-  const shuffled = [...CardInfo];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled.slice(0, count).map((c) => c.name);
+// Fixed 4 default wallet cards (matched case-insensitively against CardInfo)
+const DEFAULT_WALLET_TARGETS = [
+  "cashback sbi card",
+  "hdfc diners bizblack",
+  "amazon pay icici",
+  "axis burgundy debit card"
+];
+
+const getDefaultWalletCards = () => {
+  const matched = DEFAULT_WALLET_TARGETS.map((target) =>
+    CardInfo.find(
+      (c) =>
+        c.name.toLowerCase() === target ||
+        c.name.toLowerCase().includes(target)
+    )
+  )
+    .filter(Boolean)
+    .map((c) => c.name);
+
+  return matched.length > 0 ? matched : DEFAULT_WALLET_TARGETS;
 };
 
-// Generate deterministic-looking random wallet telemetry per card
+// Generate deterministic wallet telemetry per card
 const buildCardWalletStats = (card) => {
   const isCredit = card.category?.toLowerCase().includes("credit");
   const seed = `${card.id}-${card.name}`
@@ -67,17 +78,11 @@ const buildCardWalletStats = (card) => {
 export default function MyWallet() {
   const navigate = useNavigate();
 
-  // Initialize from localStorage or seed with 4 random cards from CardInfo
+  // Always show these 4 cards by default unless modified by user
   const [ownedCardNames, setOwnedCardNames] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("ownedCards") || "[]");
-      if (Array.isArray(saved) && saved.length > 0) return saved;
-    } catch {
-      // Ignore parse errors
-    }
-    const initialRandom = getRandomWalletSet(4);
-    localStorage.setItem("ownedCards", JSON.stringify(initialRandom));
-    return initialRandom;
+    const fixedCards = getDefaultWalletCards();
+    localStorage.setItem("ownedCards", JSON.stringify(fixedCards));
+    return fixedCards;
   });
 
   const [filterType, setFilterType] = useState("all");
@@ -90,10 +95,16 @@ export default function MyWallet() {
     localStorage.setItem("ownedCards", JSON.stringify(ownedCardNames));
   }, [ownedCardNames]);
 
-  // Enrich owned card names with full CardInfo objects + random stats
+  // Enrich owned card names with full CardInfo objects + stats
   const walletCards = useMemo(() => {
     return ownedCardNames
-      .map((name) => CardInfo.find((c) => c.name === name))
+      .map((name) =>
+        CardInfo.find(
+          (c) =>
+            c.name.toLowerCase() === name.toLowerCase() ||
+            c.name.toLowerCase().includes(name.toLowerCase())
+        )
+      )
       .filter(Boolean)
       .map((card) => ({
         ...card,
@@ -124,7 +135,9 @@ export default function MyWallet() {
   // Available cards from CardInfo not yet in wallet
   const availableToAdd = useMemo(() => {
     return CardInfo.filter((card) => {
-      const notOwned = !ownedCardNames.includes(card.name);
+      const notOwned = !ownedCardNames.some(
+        (owned) => owned.toLowerCase() === card.name.toLowerCase()
+      );
       const matchesQuery =
         card.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         card.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -134,18 +147,25 @@ export default function MyWallet() {
   }, [ownedCardNames, searchQuery]);
 
   const handleAddCard = (cardName) => {
-    if (!ownedCardNames.includes(cardName)) {
+    if (
+      !ownedCardNames.some(
+        (owned) => owned.toLowerCase() === cardName.toLowerCase()
+      )
+    ) {
       setOwnedCardNames([cardName, ...ownedCardNames]);
     }
   };
 
   const handleRemoveCard = (cardName) => {
-    setOwnedCardNames(ownedCardNames.filter((name) => name !== cardName));
+    setOwnedCardNames(
+      ownedCardNames.filter(
+        (name) => name.toLowerCase() !== cardName.toLowerCase()
+      )
+    );
   };
 
-  const handleRandomizeWallet = () => {
-    const freshSet = getRandomWalletSet(4);
-    setOwnedCardNames(freshSet);
+  const handleRestoreDefaultWallet = () => {
+    setOwnedCardNames(getDefaultWalletCards());
   };
 
   return (
@@ -204,8 +224,6 @@ export default function MyWallet() {
           className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end"
         >
           <div>
-            
-
             <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
               My{" "}
               <span className="bg-gradient-to-r from-purple-400 via-blue-400 to-emerald-400 bg-clip-text text-transparent">
@@ -219,8 +237,6 @@ export default function MyWallet() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            
-
             <button
               onClick={() => setAddModalOpen(true)}
               className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.02] hover:shadow-blue-500/40 cursor-pointer"
@@ -329,8 +345,8 @@ export default function MyWallet() {
               No cards in this view
             </h3>
             <p className="mx-auto mt-1 max-w-md text-sm text-gray-400">
-              Add cards from the FinVerse catalog or load a random demo set to
-              preview your wallet insights.
+              Add cards from the FinVerse catalog or restore your default wallet
+              cards.
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <button
@@ -340,10 +356,10 @@ export default function MyWallet() {
                 + Add Cards
               </button>
               <button
-                onClick={handleRandomizeWallet}
+                onClick={handleRestoreDefaultWallet}
                 className="rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium text-gray-200 hover:bg-white/10 cursor-pointer"
               >
-                Load Random Set
+                Restore Default Cards
               </button>
             </div>
           </div>

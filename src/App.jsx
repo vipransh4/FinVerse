@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   HashRouter,
   Routes,
   Route,
   useNavigate,
-  useParams
+  useParams,
+  useLocation
 } from 'react-router-dom';
 
 import Login from './components/Login';
@@ -19,6 +20,16 @@ import SmartSpend from './components/SmartSpend';
 import MyWallet from './components/MyWallet';
 
 import './App.css';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
 
 function AppContent() {
   const navigate = useNavigate();
@@ -50,92 +61,95 @@ function AppContent() {
   };
 
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <>
-            <Hero
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <Hero
+                setRoute={setRoute}
+                setCategory={setCategory}
+                isLoggedIn={isLoggedIn}
+              />
+              <Category
+                setRoute={setRoute}
+                setCategory={setCategory}
+              />
+            </>
+          }
+        />
+
+        <Route
+          path="/login"
+          element={<Login setIsLoggedIn={setIsLoggedIn} />}
+        />
+
+        <Route
+          path="/smart-spend"
+          element={<SmartSpend setRoute={setRoute} />}
+        />
+
+        <Route
+          path="/wallet"
+          element={<MyWallet setRoute={setRoute} />}
+        />
+
+        <Route
+          path="/company"
+          element={
+            <Company
               setRoute={setRoute}
+              category={category}
               setCategory={setCategory}
-              isLoggedIn={isLoggedIn}
+              setCompany={setCompany}
             />
-            <Category
+          }
+        />
+
+        <Route
+          path="/cards"
+          element={
+            <CompanyCards
               setRoute={setRoute}
-              setCategory={setCategory}
+              category={category}
+              company={company}
+              setCardName={setSelectedCardName}
             />
-          </>
-        }
-      />
+          }
+        />
 
-      <Route
-        path="/login"
-        element={<Login setIsLoggedIn={setIsLoggedIn} />}
-      />
+        <Route
+          path="/search"
+          element={
+            <Search
+              setRoute={setRoute}
+              setCardName={setSelectedCardName}
+            />
+          }
+        />
 
-      <Route
-        path="/smart-spend"
-        element={<SmartSpend setRoute={setRoute} />}
-      />
+        <Route
+          path="/compare"
+          element={
+            <Compare
+              setRoute={setRoute}
+            />
+          }
+        />
 
-      <Route
-        path="/wallet"
-        element={<MyWallet setRoute={setRoute} />}
-      />
+        <Route
+          path="/card/:cardName"
+          element={<CardDetails setRoute={setRoute} />}
+        />
 
-      <Route
-        path="/company"
-        element={
-          <Company
-            setRoute={setRoute}
-            category={category}
-            setCategory={setCategory}
-            setCompany={setCompany}
-          />
-        }
-      />
-
-      <Route
-        path="/cards"
-        element={
-          <CompanyCards
-            setRoute={setRoute}
-            category={category}
-            company={company}
-            setCardName={setSelectedCardName}
-          />
-        }
-      />
-
-      <Route
-        path="/search"
-        element={
-          <Search
-            setRoute={setRoute}
-            setCardName={setSelectedCardName}
-          />
-        }
-      />
-
-      <Route
-        path="/compare"
-        element={
-          <Compare
-            setRoute={setRoute}
-          />
-        }
-      />
-
-      <Route
-        path="/card/:cardName"
-        element={<CardDetails setRoute={setRoute} />}
-      />
-
-      <Route
-        path="*"
-        element={<h2>404 - Page Not Found</h2>}
-      />
-    </Routes>
+        <Route
+          path="*"
+          element={<h2>404 - Page Not Found</h2>}
+        />
+      </Routes>
+    </>
   );
 }
 
