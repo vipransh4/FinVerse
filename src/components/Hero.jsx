@@ -7,7 +7,7 @@ import {
   ChevronDown,
   CreditCard
 } from "lucide-react";
-import image from "../assets/Hero.webp";
+import image from "../assets/hero.webp";
 
 const Hero = ({ setRoute, setCategory, isLoggedIn }) => 
  {  const navigate = useNavigate();
